@@ -1,39 +1,39 @@
-# Forge Hello World
+# FabTrace
 
-This project contains a Forge app written in Javascript that displays `Hello World!` in a Jira issue panel. 
+Root cause, change watch and 8D reports for PCB fabricators, inside Jira.
 
-See [developer.atlassian.com/platform/forge/](https://developer.atlassian.com/platform/forge) for documentation and tutorials explaining Forge.
+FabTrace is an Atlassian Forge app built for Codegeist 2026. It turns the nonconformances (NCRs), lot travelers and process changes a PCB fab already records into answers, without anyone having to ask:
 
-## Requirements
+- **Likely common cause.** On every NCR, compares the last 30 days of the same defect and shows what the failures share (machine, material lot, shift, part number) and how much more often than normal.
+- **Change watch.** Every process change is watched: first pass yield on that machine or material before vs after, plus failures that share it, even downstream in another department.
+- **Escape trace.** When a customer finds a defect on a lot, lists the other lots that ran on the same machine since its last change, or used the same material lot, with what may have shipped.
+- **Order risk.** Works out which lots are now short of good pieces and how many panels to remake.
+- **8D report.** One click publishes a pre-filled, industry-format 8D (D0 to D8, IS / IS NOT, 6M, 5 Whys) to Confluence.
+- **Rovo agent.** The FabTrace Root Cause Analyst answers in plain words from the same deterministic results.
 
-See [Set up Forge](https://developer.atlassian.com/platform/forge/set-up-forge/) for instructions to get set up.
+See [docs/FabTrace_Why_It_Matters.md](docs/FabTrace_Why_It_Matters.md) for why this matters to US PCB fabs.
 
-## Quick start
+## Try it
 
-- Modify your app frontend by editing the `src/frontend/index.jsx` file.
+1. Install the app on a Jira and Confluence site with Rovo.
+2. Create a work item in a Kanban space, open the **FabTrace** panel and click **Try it with sample fab data**.
+3. Open the work item, a process change ("Process change: Etcher 2 ...") and a lot traveler ("Lot traveler L24-1197 ...").
 
-- Modify your app backend by editing the `src/resolvers/index.js` file to define resolver functions. See [Forge resolvers](https://developer.atlassian.com/platform/forge/runtime-reference/custom-ui-resolver/) for documentation on resolver functions.
+## Develop
 
-- Build and deploy your app by running:
 ```
-forge deploy
-```
-
-- Install your app in an Atlassian site by running:
-```
+npm install
+npm test
+forge deploy -e development
 forge install
 ```
 
-- Develop your app by running `forge tunnel` to proxy invocations locally:
-```
-forge tunnel
-```
+The analysis engine in `src/engine` is pure JavaScript with no Forge imports, so it is covered by `node --test`.
 
-### Notes
-- Use the `forge deploy` command when you want to persist code changes.
-- Use the `forge install` command when you want to install the app on a new site.
-- Once the app is installed on a site, the site picks up the new app changes you deploy without needing to rerun the install command.
+## Privacy
 
-## Support
+FabTrace sends no data outside Atlassian. See [PRIVACY.md](PRIVACY.md).
 
-See [Get help](https://developer.atlassian.com/platform/forge/get-help/) for how to get help and provide feedback.
+## License
+
+MIT
