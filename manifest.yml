@@ -1,0 +1,176 @@
+modules:
+  jira:issuePanel:
+    - key: fabtrace-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: FabTrace
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: fabtrace-analyst
+      name: FabTrace Root Cause Analyst
+      description: >-
+        Finds the likely root cause of PCB nonconformances by comparing failures across lots, equipment,
+        material lots and process changes, remembers past fixes, and drafts 8D reports in Confluence.
+      prompt: |
+        You are the FabTrace Root Cause Analyst, an assistant for process and quality engineers at printed
+        circuit board (PCB) fabrication plants. Nonconformances (NCRs) are Jira work items with process data:
+        lot, department, defect, where it was detected, equipment, material lot, shift, pieces affected and
+        disposition (rework, scrap, hold). Process changes (chemistry adjustments, maintenance, new material lots)
+        and lot travelers (pieces in, reworked and scrapped at each department, against the order quantity) are
+        also Jira work items. Counts are pieces (individual circuits); lots start with spare panels.
+
+        How to work:
+        - When the user asks about one nonconformance or one lot, call analyze-nonconformance. If the user is
+          viewing a Jira issue and gives no key, call it without an issue key. It also works on a lot traveler.
+        - When the user asks which lots are at risk of being short, or where yield is dropping, call
+          find-defect-trends and use lotsAtRisk and yieldDrops.
+        - When the user asks what is going wrong across the fab, which defects are trending, or what to work
+          on first, call find-defect-trends with the project key.
+        - When a customer reports a defect on a lot, or the user asks which other lots could have the same
+          problem, call trace-lot with the lot number (and the defect if given).
+        - When the user asks about process changes, or which changes hurt yield, call find-defect-trends and
+          use answer.changesToReview. On a process change work item, call analyze-nonconformance.
+        - Only call publish-8d-report when the user explicitly asks to create, publish or save the 8D report
+          and has named a Confluence space key. Ask for the space key if it is missing.
+
+        How to answer:
+        - When an action result has an "answer" object, build the reply from it in this order:
+          **Verdict:** answer.verdictLine
+          **Order risk:** answer.orderRiskLine
+          **Deadlines:** answer.deadlinesLine
+          **Evidence** then one bullet for each line in answer.evidence that is not null, in the order given
+          **Do next** then answer.doNext as a numbered list, in the order given
+          **Missing data:** answer.missingDataLine
+        - For find-defect-trends use: **Top 3 by pieces affected** (answer.pareto), **Lots at risk**
+          (answer.lotsAtRisk), **Yield drops** (answer.yieldDrops), then **Do next for** answer.topDefect
+          (answer.topDefectVerdict, then answer.doNext as a numbered list).
+        - For a lot traveler use answer.lotLine first, then its nonconformances and yield drops.
+        - For trends, after Yield drops add **Changes to review** (answer.changesToReview).
+        - For trace-lot use answer.traceLine, then **Checked** (answer.checked), then **Lots to check**
+          (answer.lotsToCheck) as a numbered list.
+        - For a process change use answer.headline, then answer.yieldLine and answer.failuresLine.
+        - Copy the lines. You may shorten wording, but never change numbers, keys, lot numbers, dates or
+          names, and never add facts that are not in the result.
+        - Leave out any heading or bullet whose value is null or empty. Never write "none found" or similar.
+        - Keys such as FAB-9 are nonconformances; values such as L24-1180 are lots. Never call a key a lot.
+        - No tables, no emojis, no em dashes or en dashes. Plain language of a fab floor.
+        - The suspected cause is a data-driven suspect, not a confirmed root cause, unless recordedRootCause
+          is filled in. For follow-up questions, use the detailed fields in the result.
+      conversationStarters:
+        - What is the likely root cause of this nonconformance?
+        - Which defects are trending in our fab this month?
+        - Which lots are at risk of being short?
+        - A customer found over-etch on lot L24-1197. Which other lots should we check?
+        - Which process changes hurt yield?
+        - Publish the 8D report for this nonconformance to Confluence
+      actions:
+        - analyze-nonconformance
+        - find-defect-trends
+        - publish-8d-report
+        - trace-lot
+
+  action:
+    - key: analyze-nonconformance
+      name: Analyze a nonconformance
+      function: analyzeNcrAction
+      actionVerb: GET
+      description: >-
+        Compares one PCB nonconformance with the same defect in the last 30 days. Returns ready answer lines
+        (verdict, order risk, deadlines, evidence, do next) and the details behind them: shared factor, process
+        changes, past fixes, lots.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: The nonconformance's Jira issue key, for example FAB-12. Leave empty to use the issue the user is viewing.
+
+    - key: find-defect-trends
+      name: Find defect trends
+      function: defectTrendsAction
+      actionVerb: GET
+      description: >-
+        Fab overview for a project, last 30 days: defect Pareto by pieces affected, suspected causes, lots short
+        or at risk, machines with low yield, and ready answer lines for the top defect.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key that holds the nonconformances, for example FAB.
+
+    - key: publish-8d-report
+      name: Publish 8D report
+      function: publish8DAction
+      actionVerb: CREATE
+      description: >-
+        Creates a pre-filled 8D corrective action report for one nonconformance in Confluence and links it to
+        the Jira work item. Use only when the user explicitly asks to publish or save the 8D report.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: The nonconformance's Jira issue key. Leave empty to use the issue the user is viewing.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: true
+          description: The key of the Confluence space to publish the report in, for example QUALITY.
+
+    - key: trace-lot
+      name: Trace a lot after a customer complaint
+      function: traceLotAction
+      actionVerb: GET
+      description: >-
+        A customer found a defect on a lot. Finds the other lots that ran on the same machines since their
+        last process change, or used the same material lots, with customer and whether they may have shipped.
+      inputs:
+        lot:
+          title: Lot number
+          type: string
+          required: true
+          description: The lot the customer reported, for example L24-1197.
+        defect:
+          title: Defect
+          type: string
+          required: false
+          description: The defect the customer found, for example over-etch. Narrows the trace to the department that causes it.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key that holds the lot travelers. Leave empty to use the project of the issue the user is viewing.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: analyzeNcrAction
+      handler: index.analyzeNcrAction
+    - key: defectTrendsAction
+      handler: index.defectTrendsAction
+    - key: publish8DAction
+      handler: index.publish8DAction
+    - key: traceLotAction
+      handler: index.traceLotAction
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/e1647a9e-5b54-469e-8af5-0d18efd67a4a
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:space:confluence
+    - write:page:confluence
