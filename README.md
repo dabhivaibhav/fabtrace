@@ -2,6 +2,12 @@
 
 Root cause, change watch and 8D reports for PCB fabricators, inside Jira.
 
+![FabTrace](docs/images/01_title.jpg)
+
+**Demo video (4:55):** https://youtu.be/XIfrg2xc73g
+
+**Install FabTrace (Jira and Confluence):** [installation link](https://developer.atlassian.com/console/install/e1647a9e-5b54-469e-8af5-0d18efd67a4a?signature=AYABeJrT%2BF%2F1iofBpXVP%2BbxVl7MAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucByZzfVs0pxRzHMLiaLnUG5QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDENHCd%2By1OIfliWjfgIBEIA7sX7EZrGOl%2BturzbMxykl2Ku%2Fz8GNo8%2BUXCKoNkzAXAC%2BhjmYEtBaxUa6FchM7cAHUjaPptATk5AAafgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFg23A8a%2F6KR1zu9nd2SThLAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMLBArhP60KC%2BIcEo9AgEQgDtS0QtHWpp23ZT5jcin03zf72C8O6n2YJt1SHtt%2BzGMiATEqpLqfCTsv1v8ZCfuCmoQraQR0rpCU2XbngAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXRV4p6gecmj6ngkHjDZz6sAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzvrQZopfGd%2BDuxAAACARCAOxfGFxybrQI2zog4FtxZMGqD9rU%2BKTZxOVZnxj8KzYhxYc6qde8VtNcsij9AG0zv2%2Fsuf1LNI0l%2FubgcAgAAAAAMAAAQAAAAAAAAAAAAAAAAAGskyyJmzGFW2sjGkIE38Mj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJGbTHv%2Bf77EPgcrfyU8WBaXaS%2BymkwG%2FC%2BJKOBkd3xRWTlFPjX5%2FOpOqyqV8DBNXPTJ7LjiW%2FmAkgNhD3RuOrgDB4%3D&product=confluence&product=jira)
+
 FabTrace is an Atlassian Forge app built for Codegeist 2026. It turns the nonconformances (NCRs), lot travelers and process changes a PCB fab already records into answers, without anyone having to ask:
 
 - **Likely common cause.** On every NCR, compares the last 30 days of the same defect and shows what the failures share (machine, material lot, shift, part number) and how much more often than normal.
@@ -21,13 +27,21 @@ FabTrace is an Atlassian Forge app built for Codegeist 2026. It turns the noncon
 - **Shows the fab-wide Pareto.** The agent's trends action ranks defects by pieces lost in the last 30 days and lists lots at risk.
 - **Comes with a PCB defect library.** 31 defects across 12 departments, from imaging to electrical test, each with the usual causes, how to check each one, and fixes that usually work.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Common cause](docs/images/02_common_cause.jpg) | ![Change watch](docs/images/03_change_watch.jpg) |
+| ![Escape trace](docs/images/04_escape_trace.jpg) | ![8D report](docs/images/05_8d_report.jpg) |
+| ![Rovo agent](docs/images/06_rovo_agent.jpg) | |
+
 See [docs/FabTrace_Why_It_Matters.md](docs/FabTrace_Why_It_Matters.md) for why this matters to US PCB fabs.
 
 ## Test it in 2 minutes
 
 You need a site with Jira and Confluence. Rovo is needed only for the agent.
 
-1. Install FabTrace from the install link, on both Jira and Confluence.
+1. Install FabTrace from the [installation link](https://developer.atlassian.com/console/install/e1647a9e-5b54-469e-8af5-0d18efd67a4a?signature=AYABeJrT%2BF%2F1iofBpXVP%2BbxVl7MAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucByZzfVs0pxRzHMLiaLnUG5QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDENHCd%2By1OIfliWjfgIBEIA7sX7EZrGOl%2BturzbMxykl2Ku%2Fz8GNo8%2BUXCKoNkzAXAC%2BhjmYEtBaxUa6FchM7cAHUjaPptATk5AAafgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFg23A8a%2F6KR1zu9nd2SThLAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMLBArhP60KC%2BIcEo9AgEQgDtS0QtHWpp23ZT5jcin03zf72C8O6n2YJt1SHtt%2BzGMiATEqpLqfCTsv1v8ZCfuCmoQraQR0rpCU2XbngAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXRV4p6gecmj6ngkHjDZz6sAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzvrQZopfGd%2BDuxAAACARCAOxfGFxybrQI2zog4FtxZMGqD9rU%2BKTZxOVZnxj8KzYhxYc6qde8VtNcsij9AG0zv2%2Fsuf1LNI0l%2FubgcAgAAAAAMAAAQAAAAAAAAAAAAAAAAAGskyyJmzGFW2sjGkIE38Mj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJGbTHv%2Bf77EPgcrfyU8WBaXaS%2BymkwG%2FC%2BJKOBkd3xRWTlFPjX5%2FOpOqyqV8DBNXPTJ7LjiW%2FmAkgNhD3RuOrgDB4%3D&product=confluence&product=jira), on both Jira and Confluence.
 2. In Jira, create a Kanban space (use a test space: the sample adds 29 work items to it).
 3. Create one work item, for example "NCR: over-etch on lot L24-1203", and open it.
 4. Find the **FabTrace** panel on the work item. If it is hidden, open it from the app button at the top of the work item. Click **Try it with sample fab data** and wait about 30 seconds.
